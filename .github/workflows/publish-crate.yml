@@ -14,8 +14,10 @@ on:
         type: string
         required: true
     secrets:
+      # Optional so a release whose version is already on crates.io still runs
+      # before the secret is added; the Publish step fails if it is needed.
       CARGO_REGISTRY_TOKEN:
-        required: true
+        required: false
 
 permissions:
   contents: read
