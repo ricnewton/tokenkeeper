@@ -1,0 +1,93 @@
+name: Publish to crates.io
+
+# Publishes the tokenkeeper crate when a v* tag is pushed, and from the Release
+# workflow after it creates the GitHub release (tags created by that workflow
+# use GITHUB_TOKEN, which does not trigger tag push workflows). Needs the
+# CARGO_REGISTRY_TOKEN repository secret. See docs/guides/releasing.md.
+on:
+  push:
+    tags: ['v*']
+  workflow_call:
+    inputs:
+      ref:
+        description: Tag to publish, for example v0.3.1.
+        type: string
+        required: true
+    secrets:
+      # Optional so a release whose version is already on crates.io still runs
+      # before the secret is added; the Publish step fails if it is needed.
+      CARGO_REGISTRY_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-crate
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish crate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - name: Check out tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+          persist-credentials: false
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@e2a55d2ffb04f378e9626c28d38b36d230d1e12f
+        with:
+          toolchain: 1.99.0
+
+      - name: Check tag matches Cargo.toml version
+        id: version
+        env:
+          TAG: ${{ inputs.ref || github.ref_name }}
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error::Tag $TAG does not match Cargo.toml version $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if already on crates.io
+        id: exists
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          status="$(curl -s -o /dev/null -w '%{http_code}' \
+            -A 'tokenkeeper-release-workflow (github.com/ricnewton/tokenkeeper)' \
+            "https://crates.io/api/v1/crates/tokenkeeper/$VERSION")"
+          if [ "$status" = "200" ]; then
+            echo "tokenkeeper $VERSION is already on crates.io; nothing to publish."
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Linux build libraries
+        if: steps.exists.outputs.published != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            ca-certificates libx11-6 libxkbcommon0 libwayland-client0 fonts-dejavu-core
+
+      # cargo publish packages the crate, builds the packaged copy with the
+      # locked dependencies from crates.io, then uploads it.
+      - name: Publish
+        if: steps.exists.outputs.published != 'true'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          if [ -z "$CARGO_REGISTRY_TOKEN" ]; then
+            echo "::error::CARGO_REGISTRY_TOKEN is not set; see docs/guides/releasing.md"
+            exit 1
+          fi
+          cargo publish --workspace --locked

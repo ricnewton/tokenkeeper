@@ -76,4 +76,5 @@ if release `v<version>` already exists, runs the same build and tests from scrat
 (by calling `build.yml` without the cache), then creates tag `v<version>` on that commit and a GitHub
 release with generated notes and two assets: `tokenkeeper-win-<version>.zip`
 and `tokenkeeper-linux-<version>.tar.gz`. Only the publish job has write
-permission to the repository contents.
+permission to the repository contents. A final job publishes the crate to
+crates.io; see [Releasing](../guides/releasing.md).

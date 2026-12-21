@@ -61,7 +61,8 @@ Download the latest build from the
   (KWallet) and the usual X11 or Wayland libraries; see
   [setup](docs/howto/setup.md).
 
-To build from source instead, install Rust and run
+With Rust installed, you can instead build and install it from crates.io with
+`cargo install tokenkeeper --locked`, or build a checkout with
 `cargo build --release --locked`; see [setup](docs/howto/setup.md).
 
 The first launch stays idle. Right-click the tray icon, choose

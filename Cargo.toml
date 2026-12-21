@@ -1,9 +1,15 @@
 [package]
 name = "tokenkeeper"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2024"
+rust-version = "1.99"
 license = "MIT"
-description = "Tray app showing AI subscription usage"
+description = "Tray app showing Cursor, GitHub Copilot, Claude Code, ChatGPT Codex and OpenCode Go usage"
+repository = "https://github.com/ricnewton/tokenkeeper"
+readme = "README.md"
+keywords = ["tray", "usage", "ai", "copilot", "claude"]
+categories = ["gui", "development-tools"]
+include = ["/src/**/*.rs", "/build.rs", "/update-public-key.bin", "/README.md", "/LICENSE"]
 
 [dependencies]
 serde_json = "1"
