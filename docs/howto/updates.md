@@ -2,7 +2,7 @@
 
 TokenKeeper verifies downloaded updates against `update-public-key.bin`, the
 32-byte Ed25519 public key embedded in each build. The release workflow signs
-both archives with [zipsign 0.2.2](https://docs.rs/crate/zipsign/0.2.2), verifies
+both archives with [zipsign 0.3.0](https://docs.rs/crate/zipsign/0.3.0), verifies
 them with that public key, attaches them to a draft release, and publishes only
 after both uploads finish. Build workflow artifacts are unsigned; install them
 manually for testing.
@@ -36,7 +36,7 @@ installed builds from accepting releases signed only by the new key.
 ```sh
 umask 077
 mkdir -p .local/update-signing
-cargo install zipsign --version 0.2.2 --locked --root .local/update-signing/tools
+cargo install zipsign --version 0.3.0 --locked --root .local/update-signing/tools
 .local/update-signing/tools/bin/zipsign gen-key \
   .local/update-signing/private.key .local/update-signing/public.key
 cp .local/update-signing/public.key update-public-key.bin

@@ -854,7 +854,7 @@ impl Painter<'_> {
         self.color(c);
         let style = if dashed { &self.gfx.dashed } else { &self.gfx.round };
         unsafe {
-            self.rt.DrawLine(Vector2 { X: x0, Y: y0 }, Vector2 { X: x1, Y: y1 }, self.brush, width, style)
+            self.rt.DrawLine(Vector2 { x: x0, y: y0 }, Vector2 { x: x1, y: y1 }, self.brush, width, style)
         };
     }
 
@@ -914,7 +914,7 @@ impl Painter<'_> {
     #[allow(clippy::too_many_arguments)]
     fn ring(&mut self, cx: f32, cy: f32, r: f32, stroke: f32, used: f32, elapsed: f32, pal: &Palette) {
         self.color(pal.track);
-        let ellipse = D2D1_ELLIPSE { point: Vector2 { X: cx, Y: cy }, radiusX: r, radiusY: r };
+        let ellipse = D2D1_ELLIPSE { point: Vector2 { x: cx, y: cy }, radiusX: r, radiusY: r };
         unsafe { self.rt.DrawEllipse(&ellipse, self.brush, stroke, None) };
 
         let col = Color(level_rgb(used), 1.0);
@@ -928,9 +928,9 @@ impl Painter<'_> {
                 unsafe {
                     let geo = self.gfx.d2d.CreatePathGeometry()?;
                     let sink = geo.Open()?;
-                    sink.BeginFigure(Vector2 { X: cx, Y: cy - r }, D2D1_FIGURE_BEGIN_HOLLOW);
+                    sink.BeginFigure(Vector2 { x: cx, y: cy - r }, D2D1_FIGURE_BEGIN_HOLLOW);
                     sink.AddArc(&D2D1_ARC_SEGMENT {
-                        point: Vector2 { X: cx + r * a.sin(), Y: cy - r * a.cos() },
+                        point: Vector2 { x: cx + r * a.sin(), y: cy - r * a.cos() },
                         size: D2D_SIZE_F { width: r, height: r },
                         rotationAngle: 0.0,
                         sweepDirection: D2D1_SWEEP_DIRECTION_CLOCKWISE,
@@ -954,7 +954,7 @@ impl Painter<'_> {
 
     fn ring_track(&mut self, cx: f32, cy: f32, r: f32, stroke: f32, pal: &Palette) {
         self.color(pal.track);
-        let ellipse = D2D1_ELLIPSE { point: Vector2 { X: cx, Y: cy }, radiusX: r, radiusY: r };
+        let ellipse = D2D1_ELLIPSE { point: Vector2 { x: cx, y: cy }, radiusX: r, radiusY: r };
         unsafe { self.rt.DrawEllipse(&ellipse, self.brush, stroke, None) };
     }
 
